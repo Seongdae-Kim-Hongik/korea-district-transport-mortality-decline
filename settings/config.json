@@ -1,0 +1,51 @@
+{
+ "ho": "15",
+ "mock": false,
+ "panel": "panel.csv",
+ "models": "models.csv",
+ "area_map": "area_map_229.csv",
+ "graphs": {
+  "g593": "graph_593.graph"
+ },
+ "n_area": 229,
+ "year_start": 2011,
+ "n_time": 14,
+ "base_rows": "fit",
+ "base_n_rows": 3200,
+ "main_id": "MAIN",
+ "hyp_vars": [
+  "high_risk_drinking",
+  "walking_rate",
+  "hit_and_run_rate",
+  "general_recipient_rate",
+  "university_graduate_share",
+  "general_hosp_per100k",
+  "urban_population_share_xt",
+  "general_recipient_rate_xt",
+  "university_graduate_share_xt",
+  "pop80_share_xt"
+ ],
+ "control_vars": [
+  "urban_population_share",
+  "physicians_per_1000",
+  "sex_ratio",
+  "fiscal_autonomy",
+  "pop80_share"
+ ],
+ "group_denominators": {
+  "구조": 13,
+  "민감도": 10,
+  "연도제외": 14,
+  "대안": 12
+ },
+ "criteria": {
+  "credible_same_min": [
+   75,
+   100
+  ],
+  "same_direction_min": [
+   95,
+   100
+  ]
+ }
+}

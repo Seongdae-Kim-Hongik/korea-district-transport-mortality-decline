@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this software using these metadata."
+title: "Analysis code: residence-based transport mortality decline across Korean districts, 2011-2024"
+type: software
+authors:
+  - family-names: Kim
+    given-names: Seongdae
+    affiliation: "SNU College, Seoul National University"
+    orcid: "https://orcid.org/0000-0002-1525-0091"
+license: MIT
+version: 1.0.0
