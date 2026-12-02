@@ -1,6 +1,7 @@
 #!/bin/bash
 # Order of steps. Requires the environment variables in env.example.sh and the non-public inputs.
 set -e
+python3 code/01a_code_crosswalk.py
 python3 code/01_outcome_expected.py
 python3 code/02_panel_and_models.py
 python3 kit/kit_prepare.py "$PROJECT_ROOT"

@@ -1,29 +1,18 @@
 \
 \
-import os,re,sqlite3,unicodedata as u,pandas as pd,numpy as np
+import os,re,sys,sqlite3,unicodedata as u,pandas as pd,numpy as np
 H=os.environ["COMMON_DIR"];O=os.environ["PROJECT_ROOT"];N=lambda s:re.sub(r'\s','',u.normalize('NFC',str(s)))
-K=pd.read_csv(f'{H}/02_경계/DB_229코드.csv',dtype=str);K['key']=K.key.map(N);cd=K.set_index('key').sigungu_cd.to_dict()
+OUT=sys.argv[1] if len(sys.argv)>1 else f'{O}/패널/TRANS_결과_E_v1.csv'
+K=pd.read_csv(f'{H}/02_경계/DB_229코드.csv',dtype=str)
 D=pd.read_csv(f'{O}/자료/raw_DT_1B34E13_운수사고.csv',dtype=str,encoding='utf-8-sig')
-D=D[(D.ITM_ID=='T1')&D.PRD_DE.between('2011','2024')].rename(columns={'C2':'code','C2_NM':'nm','C3_NM':'sex'})
-D['year']=D.PRD_DE.astype(int);D['dash']=D.DT.eq('-');D['v']=pd.to_numeric(D.DT.replace('-','0'),errors='raise');D['n']=D.nm.map(N)
-SH={'서울특별시':'서울시','부산광역시':'부산시','대구광역시':'대구시','인천광역시':'인천시','광주광역시':'광주시','대전광역시':'대전시','울산광역시':'울산시','세종특별자치시':'세종시','강원도':'강원도','강원특별자치도':'강원도','전라북도':'전라북도','전북특별자치도':'전라북도','제주특별자치도':'제주도','제주도':'제주도','경기도':'경기도','충청북도':'충청북도','충청남도':'충청남도','전라남도':'전라남도','경상북도':'경상북도','경상남도':'경상남도'}
-CITY=['고양시','성남시','수원시','안산시','안양시','용인시','부천시','청주시','천안시','전주시','포항시','창원시','화성시']
-OLD={'경기도|여주군':'경기도|여주시','충청남도|당진군':'충청남도|당진시','인천시|남구':'인천시|미추홀구','경상북도|군위군':'대구시|군위군','충청북도|청원군':'충청북도|청주시','충청남도|연기군':'세종시|세종시','경상남도|통합창원시':'경상남도|창원시','충청북도|통합청주시':'충청북도|청주시'}
-sd={c:SH[n] for c,n in D[['code','n']].drop_duplicates().values if n in SH}
-nat=D[D.n=='전국'].pivot_table(index='year',columns='sex',values='v',aggfunc='sum')
-G=D[~D.n.isin(list(SH)+['전국'])|D.n.eq('세종특별자치시')];rows=[];un=set()
-for r in G.itertuples():
-    if r.n=='세종특별자치시':rows.append(('29010',r.year,r.sex,'시군구',r.v,r.dash,r.code));continue
-    p=[c for c in sd if r.code.startswith(c) and c!=r.code];s=sd[max(p,key=len)] if p else None;role='시군구';t=None
-    if s=='세종시':continue
-    for x in CITY:
-        if r.n.startswith(x) and r.n!=x and r.n.endswith('구'):t,role=cd.get(f'{s}|{x}'),'일반구';break
-    else:
-        nm='창원시' if r.n=='통합창원시' else r.n;t=cd.get(OLD.get(f'{s}|{r.n}',f'{s}|{nm}'))
-    if r.n in('원미구','소사구','오정구','상당구','흥덕구','서원구','청원구','의창구','성산구','마산합포구','마산회원구','진해구'):role='일반구';t=cd.get(f'{s}|'+('부천시' if s=='경기도' else '청주시' if s=='충청북도' else '창원시'))
-    if t is None:un.add((r.code,r.n,s))
-    else:rows.append((t,r.year,r.sex,role,r.v,r.dash,r.code))
-x=pd.DataFrame(rows,columns='t year sex role v dash code'.split())
+D=D[(D.ITM_ID=='T1')&D.PRD_DE.between('2011','2024')].rename(columns={'C2':'code','C3_NM':'sex'})
+D['year']=D.PRD_DE.astype(int);D['dash']=D.DT.eq('-');D['v']=pd.to_numeric(D.DT.replace('-','0'),errors='raise')
+X=pd.read_csv(f'{O}/코드표/TRANS_KOSIS_C2_229대응.csv',dtype=str)
+nat=D[D.code=='00'].pivot_table(index='year',columns='sex',values='v',aggfunc='sum')
+M=D.merge(X[X.role!='제외'][['kosis_code','sigungu_cd','role']],left_on='code',right_on='kosis_code',how='inner')
+un=set(D.code)-set(X.kosis_code)-{c for c in D.code if len(c)==2}
+assert X[X.role=='제외'].kosis_code.map(lambda c:D[D.code==c].v.sum()).eq(0).all()
+x=M.rename(columns={'sigungu_cd':'t'})[['t','year','sex','role','v','dash','code']]
 city=x[x.role=='시군구'];full=set(zip(city.t,city.year))
 use=x[(x.role=='시군구')|~pd.Series(list(zip(x.t,x.year)),index=x.index).isin(full)]
 S=use.groupby(['t','year','sex']).v.sum().unstack('sex');dash=use.groupby(['t','year']).dash.sum()
@@ -55,7 +44,7 @@ out=pd.DataFrame({'cases':C,'E_sexage':resc(E),'E_age':resc(Ea),'E_raw_sexage':E
 pop=pd.read_csv(f'{H}/04_패널/인구_칸별_v3.csv',dtype={'sigungu_cd':str}).set_index(['sigungu_cd','year']);out=out.join(pop[['population']].rename_axis(['t','year']))
 out['pop_ratio']=Pa.sum(1).reindex(out.index)/out.population;print('성×연령 인구 합/총인구',out.pop_ratio.min(),out.pop_ratio.max())
 print('재척도 전 E 합/사망 합(연도별)',(E.groupby(level='year').sum()/C.groupby('year').sum()).round(4).to_dict())
-out.rename_axis(['sigungu_cd','year']).reset_index().to_csv(f'{O}/패널/TRANS_결과_E_v1.csv',index=False,encoding='utf-8-sig')
+out.rename_axis(['sigungu_cd','year']).reset_index().to_csv(OUT,index=False,encoding='utf-8-sig')
 db=sqlite3.connect('file:'+os.environ['REFERENCE_DB']+'?mode=ro',uri=True)
 b=pd.read_sql("select fbd_region,year,cases,E from disease_panel where tag='TRANS'",db);b['t']=b.fbd_region.map(N).map({N(a):c for a,c in zip(K.fbd_region,K.sigungu_cd)})
 z=out.join(b.set_index(['t','year'])[['cases','E']].rename(columns={'cases':'db_cases','E':'db_E'}))

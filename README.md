@@ -3,11 +3,12 @@
 This repository contains the code, model settings and model list for a district-level analysis of transport deaths (ICD-10 V01-V99) by the decedent's place of residence in the Republic of Korea. It contains no source data, analysis panels, model results, figures or manuscript text.
 
 ## What the code does
-1. `code/01_outcome_expected.py` aggregates deaths from the Statistics Korea table of deaths by district, cause and sex (KOSIS DT_1B34E13) to 229 districts by code, checks them against the national totals, and computes expected deaths by indirect standardisation using national rates by sex and 18 age groups (KOSIS DT_1B34E01).
-2. `code/02_panel_and_models.py` merges the expected counts with the district covariates, standardises the covariates, builds the time-interaction terms and row indicators, computes variance inflation factors, and writes the model list (`model_lists/models.csv`) and settings (`settings/config.json`).
-3. `kit/` fits the models with R-INLA one at a time (`kit_drive.py` calls `kit_fit.R`; `kit_kh.R` builds the Knorr-Held interaction constraints), checks that each fit received the expected rows, and summarises the coefficients and robustness counts (`kit_check.py`, `kit_summary.py`). `kit_prepare.py` fixes the model list and hashes before fitting.
-4. `code/03_descriptive.py` computes directly standardised national rates, the average annual percentage change and the quintile comparison of district rates in 2011-2013 and 2022-2024.
-5. `postprocessing/` collects the numbers reported in the text, and `figures/20_figures.py` draws the figures.
+1. `code/01a_code_crosswalk.py` builds a crosswalk from the region codes of the Statistics Korea table of deaths by district, cause and sex (KOSIS DT_1B34E13) to the 229 analysis district codes using code rules only (unchanged codes, the 2023 county recoding, merged or renamed districts, sub-city districts, and abolished codes with zero counts). Region names are not used to link rows.
+2. `code/01_outcome_expected.py` aggregates deaths to 229 districts through that crosswalk, checks them against the national totals, and computes expected deaths by indirect standardisation using national rates by sex and 18 age groups (KOSIS DT_1B34E01).
+3. `code/02_panel_and_models.py` merges the expected counts with the district covariates, standardises the covariates, builds the time-interaction terms and row indicators, computes variance inflation factors, and writes the model list (`model_lists/models.csv`) and settings (`settings/config.json`).
+4. `kit/` fits the models with R-INLA one at a time (`kit_drive.py` calls `kit_fit.R`; `kit_kh.R` builds the Knorr-Held interaction constraints), checks that each fit received the expected rows, and summarises the coefficients and robustness counts (`kit_check.py`, `kit_summary.py`). `kit_prepare.py` fixes the model list and hashes before fitting.
+5. `code/03_descriptive.py` computes directly standardised national rates, the average annual percentage change and the quintile comparison of district rates in 2011-2013 and 2022-2024.
+6. `postprocessing/` collects the numbers reported in the text, and `figures/20_figures.py` draws the figures.
 
 `run_all.sh` lists the order of the steps. Set the environment variables in `env.example.sh` first.
 
