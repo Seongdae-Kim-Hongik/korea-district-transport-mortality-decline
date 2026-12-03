@@ -4,6 +4,6 @@
  "description": "Code, model settings and the model list for a district-level analysis of transport deaths by place of residence in the Republic of Korea, 2011-2024. Source data, analysis panels and results are not included, and the analysis cannot be run end to end with these files alone.",
  "creators": [{"name": "Kim, Seongdae", "affiliation": "SNU College, Seoul National University", "orcid": "0000-0002-1525-0091"}],
  "license": "MIT",
- "version": "1.0.0",
+ "version": "1.0.1",
  "keywords": ["transport mortality", "road traffic deaths", "spatial inequality", "small-area analysis", "Bayesian spatiotemporal model", "INLA", "Republic of Korea"]
 }

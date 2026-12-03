@@ -17,6 +17,13 @@ This repository contains the code, model settings and model list for a district-
 - Comments were removed from the Python and R code, and internal paths were replaced by environment variables (`PROJECT_ROOT`, `COMMON_DIR`, `SOURCE_DIR`, `BOUNDARY_SHP`, `REFERENCE_DB`). From a clean copy of this repository, `code/`, `postprocessing/` and `figures/` were rerun with the non-public inputs and reproduced the original expected counts, model panel, model list, descriptive tables and reported numbers byte for byte. The model fits in `kit/` were not rerun from the public copy; the public `kit/` files are the fitted versions with comments removed and were syntax-checked.
 - The fitting code runs a model only when a hash of the fixed model list is written to `목록/허용.txt` (an authorisation file inside the project folder). This step was used to fit only after the inputs had been checked.
 
+## Notes on the models
+- No constant was added to the expected counts or to the offset; this was checked in the expected-count and fitting code.
+- Newer versions of R-INLA may shift DIC/WAIC by a few points without changing any incidence rate ratio.
+
+## Archive
+All versions of this code are archived on Zenodo under the concept DOI https://doi.org/10.5281/zenodo.24745736. Each release also has its own version DOI on Zenodo.
+
 ## Timing and decisions
 An earlier analysis of the same outcome, with a different question and partly different covariates, had been carried out before this analysis, and some of its summary results were known. The model list, robustness groups and decision rules in this repository were written and hashed before the models in this analysis were fitted. They should not be read as pre-registered.
 
